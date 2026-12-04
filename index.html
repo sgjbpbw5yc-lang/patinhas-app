@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFCF8" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Conectando adotantes e abrigos de animais" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Permite instalar como app na tela de início do iPhone -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Patinhas" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <title>Patinhas</title>
+    <!-- Cores daqui espelham src/lib/theme.js (C.sand, C.ink, C.terra, C.terraMid) -->
+    <style>
+      * { -webkit-tap-highlight-color: transparent; }
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      html, body, #root { height: 100%; }
+      body {
+        margin: 0;
+        background: #F7F2EA;
+        color: #231B15;
+        font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior-y: none;
+      }
+      h1, h2, h3, p { margin: 0; }
+      img { max-width: 100%; }
+      ::selection { background: #EBC6B4; color: #231B15; }
+
+      /* Sem atraso de toque duplo / zoom por duplo toque nos controles */
+      a, button, input, select, textarea, label, summary, [role="button"], [role="switch"] {
+        touch-action: manipulation;
+      }
+
+      /* Foco visível só para teclado/leitor de tela (toque e mouse não mostram o anel) */
+      :focus:not(:focus-visible) { outline: none; }
+      :focus-visible { outline: 3px solid #A8452A; outline-offset: 2px; }
+      input:focus-visible, select:focus-visible, textarea:focus-visible {
+        outline: 2px solid #A8452A; outline-offset: 0; border-color: #A8452A;
+      }
+
+      /* Animações do design system (theme.js / ui.jsx) */
+      @keyframes pt-spin { to { transform: rotate(360deg); } }
+      @keyframes pt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes pt-sheet-in { from { transform: translateY(24px); } to { transform: none; } }
+      .pt-spin { animation: pt-spin 0.8s linear infinite; }
+      @keyframes pt-card-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+      .pt-card-in { animation: pt-card-in 0.26s cubic-bezier(.2,.8,.2,1) backwards; }
+      .pt-fade-in { animation: pt-fade-in 0.2s ease-out both; }
+      .pt-sheet-in { animation: pt-sheet-in 0.26s cubic-bezier(.2,.8,.2,1) both; }
+      .pt-press { transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+      .pt-press:active:not(:disabled) { transform: scale(0.98); }
+
+      /* Texto só para leitor de tela */
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+      /* sr-only que aparece ao receber foco do teclado (ex.: "Passar" do cartão) */
+      .sr-only.pt-sr-focus:focus-visible { position: static; width: auto; height: auto; margin: 8px auto 0; overflow: visible; clip: auto; display: block; }
+
+      /* ── Responsivo desktop/tablet ──────────────────────────────────────────────
+         Mobile (< 768px) é o padrão e não muda: as variáveis abaixo valem o que valia
+         antes. Estilos inline leem as variáveis (theme.js LAYOUT / ui.jsx Sheet); as
+         classes pt-* cobrem o que o inline não alcança (grades). Sem JS de resize. */
+      :root {
+        --pt-wrap: 480px;           /* largura das páginas (main) */
+        --pt-chat: 480px;           /* chat, listas de conversa, leitura */
+        --pt-swipe: 380px;          /* cartão Descobrir e seus controles */
+        --pt-swipe-h: clamp(180px, 30dvh, 250px); /* foto do cartão (sem a moldura antiga) */
+        --pt-sheet-align: flex-end; /* bottom sheet colado embaixo */
+        --pt-sheet-gap: 0px;
+        --pt-sheet-w: 480px;
+        --pt-sheet-r: 24px 24px 0 0;
+        --pt-sheet-mh: calc(100dvh - 12px - env(safe-area-inset-top));
+        --pt-sheet-pt: 10px;
+        --pt-sheet-shadow: 0 -10px 36px rgba(60,38,22,0.18);
+        --pt-grab: block;
+      }
+      .pt-bar-in { padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+      /* Abas principais: barra inferior fixa no celular (Algodão, filete #DDD2C2, área segura de baixo); --pt-navh = altura sem a área segura */
+      :root { --pt-navh: 48px; --pt-nav-fs: 11px; }
+      .pt-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; box-sizing: border-box; background: #FFFCF8; border-top: 1px solid #DDD2C2; padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left)); }
+      .pt-nav-btn { flex: 1 1 0; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2; }
+      .pt-nav-btn[aria-current="page"] { box-shadow: inset 0 2px 0 #A8452A; }
+      /* Some ao rolar para baixo (celular): barra de abas desce, cabeçalho sobe pelo `top` do sticky (sem transform no ancestral do .pt-nav fixo) */
+      .pt-nav { transition: transform .22s ease; }
+      .pt-hdr { transition: top .22s ease; }
+      .pt-nav[data-hidden="true"] { transform: translateY(100%); }
+      .pt-hdr[data-hidden="true"] { top: calc(-56px - env(safe-area-inset-top)) !important; }
+      .pt-card-cta { display: none; }
+      .pt-grid-pets  { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+      .pt-grid-2     { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pt-grid-kpi   { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pt-grid-shelter { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+      .pt-list-cards { display: flex; flex-direction: column; gap: 10px; }
+      /* /pet/:id: no celular os invólucros somem (display: contents) e o layout é o de sempre */
+      .pt-pet, .pt-pet-media, .pt-pet-info, .pt-pet-rest { display: contents; }
+
+      @media (min-width: 768px) {
+        :root {
+          --pt-wrap: 1024px; --pt-chat: 720px; --pt-swipe: 440px; --pt-swipe-h: clamp(220px, 38dvh, 340px);
+          --pt-sheet-align: center; --pt-sheet-gap: 24px; --pt-sheet-w: 520px;
+          --pt-sheet-r: 24px; --pt-sheet-mh: calc(100dvh - 48px); --pt-sheet-pt: 24px;
+          --pt-sheet-shadow: 0 12px 32px rgba(60,38,22,0.16); --pt-grab: none;
+        }
+        .pt-bar-in { max-width: 1024px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+        :root { --pt-navh: 0px; --pt-nav-fs: 15px; }
+        .pt-card-cta { display: flex; }
+        /* >= 768px: as 3 abas ficam centralizadas na barra do topo (sem segundo cabeçalho empilhado) */
+        .pt-nav { position: static; flex: 1 1 auto; justify-content: center; background: transparent; border: 0; padding: 0; gap: 12px; transform: none !important; }
+        .pt-hdr[data-hidden="true"] { top: 0 !important; }
+        .pt-nav-btn { flex: 0 0 auto; flex-direction: row; gap: 8px; min-height: 50px; padding: 0 16px; }
+        .pt-nav-btn[aria-current="page"] { box-shadow: inset 0 -3px 0 #A8452A; }
+        .pt-grid-pets, .pt-grid-2, .pt-grid-shelter { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .pt-grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .pt-list-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+        .pt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+        .pt-two > * { margin-bottom: 0 !important; }
+
+        /* /pet/:id: foto à esquerda (fixa ao rolar), ficha à direita; sem barra fixa embaixo */
+        .pt-pet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+        .pt-pet-media { display: block; position: sticky; top: 84px; }
+        .pt-pet-photo { height: min(520px, calc(100dvh - 180px)) !important; }
+        .pt-pet-info { display: flex; flex-direction: column; min-width: 0; }
+        .pt-pet-cta { order: 1; position: static !important; margin: 0 0 18px !important; padding: 0 !important; background: none !important; }
+        .pt-pet-rest { display: block; order: 2; }
+      }
+
+      /* Celular deitado (< 768px de largura, pouca altura): a página usa a largura e a galeria ganha mais colunas */
+      @media (orientation: landscape) and (max-width: 767px) and (max-height: 500px) {
+        :root { --pt-wrap: 720px; }
+        .pt-grid-pets, .pt-grid-2, .pt-grid-shelter { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

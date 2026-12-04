@@ -24,6 +24,8 @@ Useful checks:
 
 Use your own Supabase project and review its configuration, access policies, and privacy notice before handling personal data. The example environment file contains placeholders only.
 
+The contact email currently shown in the application is a temporary placeholder. It will be updated after the project domain is acquired.
+
 ## License and brand
 
 The source code is available under the PolyForm Noncommercial License 1.0.0. See [LICENSE](./LICENSE). This license is provisional pending legal review.
